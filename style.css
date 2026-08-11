@@ -1,0 +1,773 @@
+:root {
+    --bg: #FAF9F6;
+    --ink: #000000;
+    --ink-soft: #444444;
+    --panel: #eeeeee;
+    --panel-hover: #dddddd;
+    --border: #dddddd;
+    --text: #1a1a1a;
+    --card: #ffffff;
+    --toggle-border: rgba(0, 0, 0, 0.08);
+    --toggle-bg-grad: linear-gradient(145deg, #fff9ec, #ffe9c2);
+    --toggle-icon: #c9821b;
+    --toggle-ring: rgba(217, 138, 31, .35);
+    --toggle-shadow: 0 8px 20px rgba(0, 0, 0, .1), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+
+html.dark-theme {
+    --bg: #12141a;
+    --ink: #f2f2f2;
+    --ink-soft: #b7bac2;
+    --panel: #23262f;
+    --panel-hover: #2d313c;
+    --border: #3a3f4b;
+    --text: #f2f2f2;
+    --card: #1a1d24;
+    --toggle-border: rgba(255, 255, 255, 0.14);
+    --toggle-bg-grad: linear-gradient(145deg, #232a45, #171a29);
+    --toggle-icon: #cfd6ff;
+    --toggle-ring: rgba(140, 160, 255, .4);
+    --toggle-shadow: 0 8px 24px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+html,
+body {
+    padding: 0;
+    margin: 0;
+    height: 100%;
+    font-family: sans-serif;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle at 50% 32%, rgba(120, 130, 150, .09), transparent 34%), linear-gradient(135deg, rgba(255,255,255,.22), transparent 46%);
+    transition: background-color .5s ease;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .28;
+    background-image: radial-gradient(var(--ink-soft) .55px, transparent .7px);
+    background-size: 18px 18px;
+    mask-image: radial-gradient(ellipse at center, black, transparent 76%);
+}
+
+.container {
+    position: fixed;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.scene-svg,
+.form-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.form-container {
+    width: 270px;
+}
+
+.scene-svg {
+    width: 1000px;
+    pointer-events: none;
+}
+
+/* Additive SVG mechanics. These selectors only affect the new layer. */
+.mechanical-upgrades { pointer-events: none; }
+.machine-case, .core-track, .lock-body { fill: var(--bg); stroke: var(--ink); stroke-width: 1.4; }
+.machine-bolt, .lever-pivot, .lever-end, .lock-bolt { fill: var(--ink); stroke: none; }
+.core-fill { fill: #ef4444; stroke: none; }
+.core-pilot { fill: #ef4444; stroke: none; }
+.machine-label, .core-value, .core-status { fill: var(--ink); stroke: none; font-family: sans-serif; font-weight: 700; letter-spacing: .08em; }
+.machine-label { font-size: 8px; }
+.core-value { font-size: 11px; letter-spacing: 0; }
+.core-status { font-size: 6px; fill: var(--ink-soft); }
+.signal-pulse { stroke: var(--bg); stroke-width: .7; }
+.tension-rope, .lever-arm, .lock-shackle, .lock-latch, .lock-keyway { stroke: var(--ink); fill: none; }
+.tension-rope { stroke-width: 1.8; }
+.lever-arm { stroke-width: 2; }
+.lock-shackle, .lock-latch { stroke-width: 2; }
+.lock-cylinder { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+
+/* Instrument-grade form controls: the underlying markup and validation remain unchanged. */
+.form-container .form-row:has(input[type="text"]),
+.form-container .form-row:has(input[type="email"]) {
+    isolation: isolate;
+}
+
+.form-container .form-row:has(input[type="text"])::after,
+.form-container .form-row:has(input[type="email"])::after {
+    content: "";
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    bottom: 8px;
+    height: 1px;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: .65;
+    transition: transform .32s cubic-bezier(.2,.75,.25,1);
+}
+
+.form-container .form-row:focus-within::after { transform: scaleX(1); }
+
+.form-container .form-row input[type="text"],
+.form-container .form-row input[type="email"] {
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 2px 0 rgba(0,0,0,.025);
+    transition: border-color .25s ease, background-color .5s ease, color .5s ease, box-shadow .25s ease, transform .25s ease;
+}
+
+.form-container .form-row input[type="text"]:focus,
+.form-container .form-row input[type="email"]:focus {
+    border-color: var(--ink);
+    box-shadow: 0 5px 14px rgba(0,0,0,.11), inset 0 1px 0 rgba(255,255,255,.52);
+    transform: translateY(-1px);
+}
+
+.form-container .form-row input.valid {
+    box-shadow: 0 4px 12px rgba(0,0,0,.1), inset 3px 0 0 var(--ink);
+}
+
+.form-container .form-row input[type="submit"] {
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    box-shadow: 0 4px 0 rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.7);
+    letter-spacing: .08em;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background-color .25s ease, transform .15s ease, box-shadow .15s ease, border-color .25s ease;
+}
+
+.form-container .form-row input[type="submit"]:hover {
+    border-color: var(--ink);
+    box-shadow: 0 2px 0 rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.75);
+}
+
+.form-container .form-row input[type="submit"]:active {
+    box-shadow: 0 1px 0 rgba(0,0,0,.14), inset 0 2px 4px rgba(0,0,0,.12);
+}
+
+.machine-case { stroke: #ef4444; stroke-width: 1.7; }
+.machine-label { font-size: 9px; }
+.core-value { font-size: 12px; font-weight: 800; }
+.core-status { font-size: 6.5px; }
+.core-track { stroke-width: 1.1; }
+.tension-rope { stroke-dasharray: 1 0; animation: drive-tension 1.8s ease-in-out infinite; }
+
+@keyframes drive-tension {
+    0%, 100% { stroke-width: 1.8; opacity: .78; }
+    50% { stroke-width: 2.25; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tension-rope { animation: none; }
+}
+
+/* Always-on mechanical treatment for the name and e-mail instruments. */
+.form-container .form-row:has(input[type="text"]),
+.form-container .form-row:has(input[type="email"]) {
+    padding: 0 2px;
+    box-sizing: border-box;
+}
+
+.form-container .form-row:has(input[type="text"])::before,
+.form-container .form-row:has(input[type="email"])::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    left: 12px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid var(--ink-soft);
+    border-radius: 50%;
+    transform: translateY(-50%);
+    background: var(--card);
+    box-shadow: 0 0 0 3px var(--bg);
+    pointer-events: none;
+    transition: background-color .25s ease, border-color .25s ease, transform .25s ease;
+}
+
+.form-container .form-row:has(input[type="text"]).has-value::before,
+.form-container .form-row:has(input[type="email"]).has-value::before,
+.form-container .form-row:has(input[type="text"]):focus-within::before,
+.form-container .form-row:has(input[type="email"]):focus-within::before {
+    background: var(--ink);
+    border-color: var(--ink);
+    transform: translateY(-50%) scale(1.18);
+}
+
+.form-container .form-row input[type="text"],
+.form-container .form-row input[type="email"] {
+    padding-left: 30px;
+    border-color: var(--ink-soft);
+    background-image: linear-gradient(180deg, rgba(255,255,255,.15), transparent 60%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(0,0,0,.04), 0 2px 0 rgba(0,0,0,.035);
+}
+
+.form-container .form-row input[type="text"]:hover,
+.form-container .form-row input[type="email"]:hover {
+    border-color: var(--ink);
+}
+
+.form-container .form-row.has-value input[type="text"],
+.form-container .form-row.has-value input[type="email"] {
+    letter-spacing: .012em;
+}
+
+.form-container .form-row:last-child {
+    margin-top: 4px;
+}
+
+.form-container .form-row input[type="submit"] {
+    min-height: 42px;
+    border-color: var(--ink-soft);
+    background-image: linear-gradient(180deg, var(--card) 0%, var(--panel) 100%);
+    box-shadow: 0 5px 0 rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(0,0,0,.08);
+}
+
+.form-container .form-row input[type="submit"]:hover {
+    background-image: linear-gradient(180deg, var(--card) 0%, var(--panel-hover) 100%);
+    box-shadow: 0 3px 0 rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.9);
+}
+
+.form-container .form-row input[type="checkbox"] {
+    border-radius: 2px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.55);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.form-container .form-row input[type="checkbox"]:hover { transform: scale(1.08); }
+.form-container .form-row input[type="checkbox"]:checked { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent); }
+
+/* Three distinct actuator families: name, e-mail and final submit. */
+.form-container .form-row:has(#name),
+.form-container .form-row:has(#email) { overflow: visible; }
+
+.form-container .form-row:has(#name) input,
+.form-container .form-row:has(#email) input,
+.form-container .form-row input[type="submit"] {
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(0,0,0,.22);
+    background-size: 160% 100%;
+    background-position: 0 0;
+    box-shadow: 0 7px 17px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 0 rgba(0,0,0,.13);
+    transition: transform .22s cubic-bezier(.2,.8,.25,1), background-position .42s ease, box-shadow .22s ease, filter .22s ease;
+}
+
+.form-container .form-row:has(#name) input {
+    background-image: linear-gradient(110deg, #17b978 0%, #35d39d 52%, #0f9fcb 100%);
+}
+
+.form-container .form-row:has(#email) input {
+    background-image: linear-gradient(110deg, #e83f61 0%, #fb5d73 52%, #a855f7 100%);
+}
+
+.form-container .form-row input[type="submit"] {
+    background-image: linear-gradient(110deg, #3d79ee 0%, #5d9cff 52%, #7b55f6 100%);
+    border-color: transparent;
+}
+
+.form-container .form-row:has(#name) input::placeholder,
+.form-container .form-row:has(#email) input::placeholder { color: rgba(255,255,255,.8); }
+
+.form-container .form-row:has(#name):hover input,
+.form-container .form-row:has(#email):hover input,
+.form-container .form-row input[type="submit"]:hover {
+    background-position: 100% 0;
+    filter: saturate(1.08) brightness(1.035);
+    box-shadow: 0 10px 20px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.12);
+}
+
+.form-container .form-row:has(#name):hover input,
+.form-container .form-row:has(#email):hover input { transform: translateY(-2px); }
+
+.form-container .form-row:has(#name) input:focus,
+.form-container .form-row:has(#email) input:focus {
+    box-shadow: 0 11px 24px rgba(0,0,0,.22), 0 0 0 3px rgba(255,255,255,.58), inset 0 1px 0 rgba(255,255,255,.36);
+}
+
+/* Keep the requested black animated port visible on both colourful inputs. */
+.form-container .form-row:has(#name)::before,
+.form-container .form-row:has(#email)::before {
+    background: #101216;
+    border-color: #101216;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.5), 0 2px 5px rgba(0,0,0,.2);
+}
+
+.form-container .form-row:has(#name).has-value::before,
+.form-container .form-row:has(#email).has-value::before,
+.form-container .form-row:has(#name):focus-within::before,
+.form-container .form-row:has(#email):focus-within::before {
+    animation: input-port-pulse 1s ease-in-out infinite;
+}
+
+@keyframes input-port-pulse {
+    0%, 100% { transform: translateY(-50%) scale(1); }
+    50% { transform: translateY(-50%) scale(1.32); box-shadow: 0 0 0 4px rgba(255,255,255,.54), 0 0 0 7px rgba(0,0,0,.08); }
+}
+
+/* SVG elements opt in to pointer interaction without covering the form. */
+.power-core-unit, .lock-unit, .gears > g, .weight-big-container, .scales-container, .car-container, .spray-hand-container, .spiral-container {
+    pointer-events: visiblePainted;
+    cursor: pointer;
+    transition: filter .22s ease, opacity .22s ease;
+}
+
+.power-core-unit:hover, .lock-unit:hover, .gears > g:hover, .weight-big-container:hover, .scales-container:hover, .car-container:hover, .spray-hand-container:hover, .spiral-container:hover {
+    filter: drop-shadow(0 4px 5px rgba(0,0,0,.2));
+}
+.lock-keyway { stroke-width: 1.8; stroke-linecap: round; }
+
+.form-container .form-row {
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    position: relative;
+}
+
+.form-container .form-row input {
+    width: 100%;
+    height: 30px;
+    margin: 0;
+    padding: 5px 28px 5px 5px;
+    outline: none;
+    border: 2px solid var(--border);
+    background-color: var(--card);
+    color: var(--text);
+    transition: border-color .25s ease, background-color .5s ease, color .5s ease;
+}
+
+.input-clear {
+    position: absolute;
+    right: 8px;
+    top: 15px;
+    width: 18px;
+    height: 18px;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(.5);
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease, color .5s ease;
+}
+
+.input-clear.visible {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+}
+
+.input-clear:hover {
+    color: var(--ink);
+}
+
+.form-container .form-row input.valid {
+    border-color: var(--ink);
+}
+
+.form-container .form-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 0 10px 0 0;
+    padding: 0;
+    border: 2px solid var(--border);
+    accent-color: var(--ink);
+}
+
+.form-container .form-row input[type="submit"] {
+    height: 40px;
+    cursor: pointer;
+    border: none;
+    background-color: var(--panel);
+    transition: background-color .25s ease, transform .15s ease;
+}
+
+.form-container input[type="submit"]:hover {
+    background-color: var(--panel-hover);
+}
+
+.form-container input[type="submit"]:active {
+    transform: scale(.97);
+}
+
+.form-container label,
+.form-container input,
+.form-container input::placeholder {
+    font-size: 15px;
+    font-family: inherit;
+}
+
+.form-container label,
+.form-container {
+    color: var(--text);
+    transition: color .5s ease;
+}
+
+.scene-svg {
+    stroke-width: 1.2px;
+    stroke: var(--ink);
+    fill: none;
+    transition: stroke .5s ease;
+}
+
+/* böyük çarxın halqası üzərindəki fırlanan "SƏİD" yazısı */
+.gear-ring-text {
+    fill: var(--ink);
+    stroke: none;
+    font-family: sans-serif;
+    font-weight: 700;
+    transition: fill .5s ease;
+}
+
+/* ============ Progress steps (Ad / E-mail / Şərt) ============ */
+.progress-steps {
+    display: flex;
+    gap: 18px;
+    padding: 4px 2px 14px;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.step-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card);
+    transition: background-color .3s ease, border-color .3s ease;
+    flex-shrink: 0;
+}
+
+.step-dot.done {
+    background: var(--ink);
+    border-color: var(--ink);
+}
+
+.step-check {
+    width: 11px;
+    height: 11px;
+    stroke: var(--bg);
+    stroke-width: 3;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transform: scale(.4);
+    transform-origin: center;
+}
+
+.step-label {
+    font-size: 12px;
+    color: var(--ink-soft);
+    letter-spacing: .02em;
+    transition: color .5s ease;
+}
+
+/* ============ İmza (typewriter) ============ */
+.signature {
+    position: fixed;
+    top: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    pointer-events: none;
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    max-width: 90vw;
+}
+
+.signature-text,
+.signature-cursor {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: clamp(18px, 3vw, 30px);
+    font-weight: 700;
+    letter-spacing: .5px;
+    color: var(--ink);
+    transition: color .5s ease;
+    white-space: nowrap;
+}
+
+.signature-cursor {
+    animation: blink-cursor 1s steps(1) infinite;
+}
+
+@keyframes blink-cursor {
+    0%, 49% {
+        opacity: 1;
+    }
+    50%, 100% {
+        opacity: 0;
+    }
+}
+
+/* ============ Dil (AZ / EN) düyməsi ============ */
+.lang-toggle-wrap {
+    position: fixed;
+    top: 22px;
+    right: 96px;
+    z-index: 50;
+}
+
+.lang-toggle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 84px;
+    height: 38px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    cursor: pointer;
+    padding: 3px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .06);
+    transition: background-color .5s ease, border-color .5s ease, transform .2s ease;
+}
+
+.lang-toggle:hover {
+    transform: translateY(-2px);
+}
+
+.lang-toggle:active {
+    transform: scale(.95);
+}
+
+.lang-pill-indicator {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 38px;
+    height: 30px;
+    border-radius: 999px;
+    background: var(--ink);
+    transition: transform .35s cubic-bezier(.65, 0, .35, 1), background-color .5s ease;
+}
+
+.lang-toggle[data-active="en"] .lang-pill-indicator {
+    transform: translateX(40px);
+}
+
+.lang-option {
+    position: relative;
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--ink-soft);
+    transition: color .3s ease;
+    z-index: 1;
+}
+
+.lang-toggle[data-active="az"] .lang-option[data-lang="az"],
+.lang-toggle[data-active="en"] .lang-option[data-lang="en"] {
+    color: var(--bg);
+}
+
+/* ============ Theme toggle button (PRO redizayn) ============ */
+.theme-toggle-wrap {
+    position: fixed;
+    top: 22px;
+    right: 24px;
+    z-index: 50;
+}
+
+.theme-toggle {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 1px solid var(--toggle-border);
+    background: var(--toggle-bg-grad);
+    box-shadow: var(--toggle-shadow);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background .5s ease, border-color .5s ease, box-shadow .35s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.theme-toggle:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: var(--toggle-shadow), 0 0 22px var(--toggle-ring);
+}
+
+.theme-toggle:active {
+    transform: scale(.92);
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--toggle-icon);
+    outline-offset: 3px;
+}
+
+.theme-toggle-svg {
+    width: 32px;
+    height: 32px;
+    overflow: visible;
+}
+
+.theme-toggle-glow {
+    fill: var(--toggle-icon);
+    opacity: .12;
+}
+
+.theme-toggle-body {
+    fill: none;
+    stroke: var(--toggle-icon);
+    stroke-width: 2.4;
+}
+
+.theme-toggle-rays line {
+    stroke: var(--toggle-icon);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    transform-origin: 30px 30px;
+}
+
+.theme-toggle-craters circle {
+    fill: var(--toggle-icon);
+    opacity: 0;
+}
+
+.theme-toggle-stars circle {
+    fill: var(--toggle-icon);
+    opacity: 0;
+}
+
+/* düymənin altında görünən balaca "tooltip" yarlıq */
+.theme-toggle-tip {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 12px);
+    transform: translateY(-50%) translateX(6px);
+    background: var(--card);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .12);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease, background-color .5s ease, color .5s ease;
+}
+
+.theme-toggle-wrap:hover .theme-toggle-tip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+}
+
+/* ============ Success overlay ============ */
+.success-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 40;
+}
+
+.success-message {
+    display: none;
+    text-align: center;
+    opacity: 0;
+    pointer-events: auto;
+}
+
+.success-check {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 18px;
+}
+
+.success-check svg {
+    width: 100%;
+    height: 100%;
+    position: static;
+    transform: none;
+    pointer-events: none;
+}
+
+.success-check-circle {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.5;
+    stroke-dasharray: 145;
+    stroke-dashoffset: 145;
+}
+
+.success-check-mark {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+}
+
+.success-text {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 20px;
+}
+
+.reset-btn {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(6px);
+}
+
+.reset-btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+}
+
+/* ============ Confetti ============ */
+.confetti-piece {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+    z-index: 45;
+    border-radius: 2px;
+}
